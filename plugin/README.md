@@ -1,5 +1,7 @@
 # Nukta Cheen plugins
 
+Nukta Cheen comes from Hindi/Urdu नुक्ता-चीं / نکتہ چیں. It means a close critic: someone who reads carefully and picks out the fine points. Say it NOOK-tah CHEEN (`cheen` rhymes with `seen`).
+
 The same `plugin/` directory is a Cursor plugin and a Claude Code plugin. The host model writes the answers and the checks. No separate API key is required. The reading loop keeps three passes and explains one step at a time. The first output says what the paper is. Prerequisites are listed only when needed before reading, or when the paper explicitly says so.
 
 Sessions and patterns are stored in `~/.local/share/nukta-cheen`.
