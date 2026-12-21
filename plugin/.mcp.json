@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "nukta-cheen": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/run-mcp",
+      "env": {
+        "NUKTA_DATA_DIR": "${HOME}/.local/share/nukta-cheen"
+      }
+    }
+  }
+}

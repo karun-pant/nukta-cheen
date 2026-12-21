@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "nukta-cheen": {
+      "type": "stdio",
+      "command": "${CURSOR_PLUGIN_ROOT}/bin/run-mcp",
+      "env": {
+        "NUKTA_DATA_DIR": "${HOME}/.local/share/nukta-cheen"
+      }
+    }
+  }
+}
