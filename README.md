@@ -76,6 +76,17 @@ Sessions and patterns are stored in `./data` unless `NUKTA_DATA_DIR` is set. Cre
 
 This is the default way to read a paper in Cursor or Claude. The plugin lets that host answer with its own model. Install this package first, then point the host at `plugin/`.
 
+### Usage
+
+In Cursor, run the `read-paper` command and give it a PDF path or an arXiv PDF link.
+
+![Read Paper command with an arXiv PDF link](plugin/docs/read-paper-command.png)
+
+The first reply says what the paper is, then waits. Say go ahead for the next step.
+
+![Opening reply that says what the paper is](plugin/docs/read-paper-opening.png)
+
+
 Claude Code loads `plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json`. Run `plugin/bin/install-claude`, then `/reload-plugins` or start a new session. Ask Claude to read a paper, or run `/nukta-cheen:read-paper`. The plugin uses Claude's own model.
 
 Cursor loads a copy of `plugin/` from `~/.cursor/plugins/local/nukta-cheen/`. Cursor skips a symlink that points outside that folder. Run `plugin/bin/install-cursor`, then reload the window. Ask Cursor to read a paper, or run the `read-paper` command. The plugin uses Cursor's own model.

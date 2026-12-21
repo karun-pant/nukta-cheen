@@ -17,7 +17,13 @@ plugin/bin/install-cursor
 
 Reload the window, then open Customize and confirm the `nukta-cheen` skill, rule, command, and MCP server are listed.
 
-Ask Cursor to read a paper PDF, or run the `read-paper` command.
+Ask Cursor to read a paper PDF, or run the `read-paper` command. Give it a PDF path or an arXiv PDF link.
+
+![Read Paper command with an arXiv PDF link](docs/read-paper-command.png)
+
+The first reply says what the paper is, then waits. Say go ahead for the next step.
+
+![Opening reply that says what the paper is](docs/read-paper-opening.png)
 
 ## Claude Code
 
