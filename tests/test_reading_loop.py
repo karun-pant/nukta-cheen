@@ -4,16 +4,31 @@ from pathlib import Path
 import pytest
 
 from nukta_cheen.mcp_server import (
+    continue_section_check,
+    keep_nugget,
     load_paper,
+    mark_background,
+    propose_nugget,
     record_summary_feedback,
     record_tutor_turn,
+    save_pass1_note,
     save_reading_summary,
+    set_reading_pass,
     show_understanding,
+    start_section_check,
 )
 from nukta_cheen.patterns import load_patterns, summarize_patterns
 from nukta_cheen.providers.registry import get_provider
 from nukta_cheen.store import load_session, open_paper, update_understanding
-from nukta_cheen.tutor import answer_question, generate_summary, review_summary
+from nukta_cheen.tutor import (
+    answer_question,
+    begin_section_check,
+    generate_pass1,
+    generate_summary,
+    review_check_answer,
+    review_rebuild,
+    review_summary,
+)
 
 
 @pytest.fixture
@@ -97,9 +112,59 @@ def test_provider_selection(paper_env):
 
 def test_plugin_tools_keep_understanding(paper_env):
     loaded = load_paper(str(paper_env))
-    assert "Generate a reading summary" in loaded
+    assert "Start Pass 1" in loaded
+    save_pass1_note("Pass 1 note for the tiny paper.")
+    mark_background("query and key", "known")
+    set_reading_pass("pass2")
+    start_section_check("dot product")
+    continue_section_check()
+    propose_nugget("The score is a dot product.", "tiny paper")
     save_reading_summary("A short summary of the tiny paper.")
     record_summary_feedback("Good, keep the summary short.")
     record_tutor_turn("What does the score mean?", "The score compares query and key.")
     assert show_understanding() == "No saved understanding yet."
     assert load_patterns()["feedback_count"] == 1
+
+
+def test_open_paper_starts_pass1(paper_env):
+    session = open_paper(paper_env)
+    assert session.pass_name == "pass1"
+    assert session.understanding == ""
+    note = generate_pass1(session)
+    saved = load_session(session.paper_id)
+    assert note.startswith("Pass 1 note")
+    assert saved.pass1_note["text"] == note
+    assert saved.understanding == ""
+
+
+def test_check_and_nugget_leave_understanding_until_kept(paper_env):
+    session = open_paper(paper_env)
+    generate_pass1(session)
+    question = begin_section_check(session, "dot product")
+    review = review_check_answer(session, "It compares query and key.")
+    rebuild = review_rebuild(session, "The score is a product of query and key.")
+    saved = load_session(session.paper_id)
+    assert question.startswith("Check question")
+    assert "dot product" in review
+    assert "Nugget:" in rebuild
+    assert saved.understanding == ""
+    assert saved.nuggets[0]["kept"] == ""
+
+    keep_nugget(0)
+    kept = load_session(session.paper_id)
+    assert "The score is a dot product" in kept.understanding
+    assert kept.nuggets[0]["kept"] == "yes"
+
+
+def test_old_session_files_load_with_pass1_defaults(paper_env):
+    session = open_paper(paper_env)
+    session_path = session.directory / "session.json"
+    payload = json.loads(session_path.read_text(encoding="utf-8"))
+    for key in ("pass_name", "pass1_note", "pass2_mode", "current_section", "check_question", "check_index", "nuggets"):
+        payload.pop(key, None)
+    session_path.write_text(json.dumps(payload), encoding="utf-8")
+    loaded = load_session(session.paper_id)
+    assert loaded.pass_name == "pass1"
+    assert loaded.pass2_mode == "ask"
+    assert loaded.nuggets == []
+    assert loaded.understanding == ""

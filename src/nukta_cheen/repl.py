@@ -10,12 +10,35 @@ from nukta_cheen.patterns import summarize_patterns
 from nukta_cheen.providers.base import ProviderError
 from nukta_cheen.providers.chatgpt import login
 from nukta_cheen.providers.registry import get_provider, provider_names
-from nukta_cheen.store import Session, open_paper, rewind_tutor_turn, update_understanding
-from nukta_cheen.tutor import answer_question, generate_summary, review_summary
+from nukta_cheen.store import (
+    Session,
+    format_pass_state,
+    keep_nugget,
+    mark_background,
+    open_paper,
+    rewind_tutor_turn,
+    set_reading_pass,
+    update_understanding,
+)
+from nukta_cheen.tutor import (
+    answer_question,
+    begin_section_check,
+    generate_pass1,
+    generate_summary,
+    review_check_answer,
+    review_rebuild,
+    review_summary,
+)
 
 HELP = """
 Commands:
-  load <pdf>              Open a paper and generate a pattern-shaped summary
+  load <pdf>              Open a paper and draft a Pass 1 note
+  /pass1                  Show or draft the Pass 1 note
+  /mark <item> <mark>     Mark background as known, look up, or skip
+  /pass2                  Move to Pass 2
+  /check <section>        Start a guided check after you have read a section
+  /pass3 [rebuild]        Move to Pass 3 and review a reconstruction
+  /keep <index>           Keep a proposed nugget in the saved understanding
   /summary                Generate the summary again from patterns and the paper
   /feedback <text>        Review the latest summary and update patterns
   /understanding          Show the saved understanding
@@ -27,12 +50,26 @@ Commands:
   /status                 Show the active provider
   /rewind                 Drop the latest tutor turn
   /quit                   Save and exit
-Any other line is a tutor question. Questions do not change the saved understanding.
+Any other line is a tutor question, or a guided-check answer when a check is waiting.
+Questions, Pass 1 notes, checks, and proposed nuggets do not change the saved understanding.
 """.strip()
 
 
 def _print(text: str = "") -> None:
     print(text)
+
+
+def _show_pass1(session: Session) -> None:
+    try:
+        note = generate_pass1(session)
+    except ProviderError as exc:
+        _print(str(exc))
+        _print("The paper is loaded. Fix the provider, then run /pass1.")
+        return
+    _print(note)
+    _print()
+    _print("Check each C against the paper. Mark background with /mark <item> known|look up|skip.")
+    _print("Then /pass2 to continue, or stop here.")
 
 
 def _show_summary(session: Session) -> None:
@@ -71,7 +108,11 @@ def _handle_command(session: Session | None, line: str) -> tuple[Session | None,
             return session, True
         session = open_paper(parts[1])
         _print(f"Loaded {session.paper_id}")
-        _show_summary(session)
+        if session.pass1_note.get("text"):
+            _print(f"Resuming at {session.pass_name}.")
+            _print(session.pass1_note["text"])
+        else:
+            _show_pass1(session)
         return session, True
     if command == "/provider":
         settings = load_settings()
@@ -122,7 +163,41 @@ def _handle_command(session: Session | None, line: str) -> tuple[Session | None,
         _print("Load a paper first: load <pdf>")
         return session, True
 
-    if command == "/summary":
+    if command == "/pass1":
+        if session.pass1_note.get("text"):
+            set_reading_pass(session, "pass1")
+            _print(session.pass1_note["text"])
+            _print()
+            _print(format_pass_state(session))
+        else:
+            _show_pass1(session)
+    elif command == "/mark":
+        if len(parts) < 3:
+            _print("Usage: /mark <item> known|look up|skip")
+        else:
+            mark_background(session, parts[1], " ".join(parts[2:]))
+            _print("Background mark saved.")
+    elif command == "/pass2":
+        set_reading_pass(session, "pass2")
+        _print("Pass 2. Ask a question, or /check <section> after you have read that section.")
+    elif command == "/check":
+        section = line[len("/check") :].strip()
+        if not section:
+            _print("Usage: /check <section>")
+        else:
+            _print(begin_section_check(session, section))
+    elif command == "/pass3":
+        reconstruction = line[len("/pass3") :].strip()
+        set_reading_pass(session, "pass3")
+        _print(review_rebuild(session, reconstruction))
+        _print("Keep a proposed nugget with /keep <index> only if you want it in the saved understanding.")
+    elif command == "/keep":
+        if len(parts) < 2:
+            _print("Usage: /keep <index>")
+        else:
+            keep_nugget(session, int(parts[1]))
+            _print("Nugget kept in the saved understanding.")
+    elif command == "/summary":
         _show_summary(session)
     elif command == "/feedback":
         text = line[len("/feedback") :].strip()
@@ -143,6 +218,8 @@ def _handle_command(session: Session | None, line: str) -> tuple[Session | None,
     elif command == "/rewind":
         rewind_tutor_turn(session)
         _print("Latest tutor turn removed.")
+    elif session.pass2_mode == "check" and session.check_question and not line.endswith("?"):
+        _print(review_check_answer(session, line))
     else:
         _print(answer_question(session, line))
     return session, True

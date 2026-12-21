@@ -2,6 +2,12 @@
 
 A patient tutor for technical research papers. It converts a PDF to markdown, answers questions, and keeps the saved understanding separate from those answers.
 
+## Citation
+
+This project was helped by S. Keshav and Yashar Ganjali, [How to Read a Paper Using AI](https://svr-sk818-web.cl.cam.ac.uk/keshav/images/Reading_Paper_Using_AI.pdf), 3 December 2026.
+
+The paper keeps a three-pass reading method and splits the work with AI: the reader checks what AI produces, and AI helps fetch the background needed to read the paper. Nukta Cheen follows that split. Pass 1 gathers background and a first judgment for the reader to check. Pass 2 keeps reader questions and adds a guided check after the reader has read a section. Pass 3 helps the reader rebuild the paper. Proposed notes stay separate from the saved understanding until the reader asks to keep them.
+
 ## Setup
 
 ```bash
@@ -48,13 +54,16 @@ nukta-cheen
 load papers/example.pdf
 ```
 
-Each time a paper is opened, Nukta Cheen builds a summary from the paper and the current patterns, then asks how the next summary should change. That feedback updates the patterns.
+Each time a paper is opened, Nukta Cheen starts Pass 1: a note the reader can check, covering background, context, and the five Cs. The reader marks background, then continues to Pass 2 or stops. Pass 2 keeps ordinary questions and adds `/check` after the reader has read a section. Pass 3 reviews a reconstruction and may propose nuggets.
 
-- A tutor question is answered from the paper, the saved understanding, and the patterns.
-- The question and the summary stay off the saved understanding.
+- A tutor question is answered from the paper, the saved understanding, the active pass, and the patterns.
+- Questions, Pass 1 notes, guided checks, and proposed nuggets stay off the saved understanding.
 - `/note <text>` is how the understanding changes.
-- `/summary` generates the summary again.
-- `/feedback <text>` records a summary review.
+- `/mark <item> known|look up|skip` records a Pass 1 background mark.
+- `/pass2` and `/pass3` move between passes.
+- `/check <section>` starts a guided check.
+- `/keep <index>` keeps a proposed nugget.
+- `/summary` generates a summary. `/feedback <text>` records a summary review.
 - `/patterns` shows the learned preferences.
 - `/rewind` drops the latest tutor turn.
 - `/provider anthropic` or `/provider chatgpt` switches the model source.
@@ -73,4 +82,4 @@ Cursor loads a copy of `plugin/` from `~/.cursor/plugins/local/nukta-cheen/`. Cu
 
 Codex loads the root `plugin/plugin.json`. Point its MCP command at `plugin/bin/run-mcp`. `plugin/mcp.json` is the Cursor server config and uses `${CURSOR_PLUGIN_ROOT}`.
 
-When a paper is opened, the host should summarize it from the paper and the patterns, save that summary, ask for feedback, and record the feedback so the next summary can change.
+When a paper is opened, the host should draft a Pass 1 note, save it, and ask the reader to check it. Later passes keep reader questions, add a guided section check, and save understanding only when the reader asks to keep a note.

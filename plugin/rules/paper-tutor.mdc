@@ -6,6 +6,6 @@ alwaysApply: false
 When the user wants help understanding a research paper:
 
 - Use the Nukta Cheen tools and the Cursor model. Do not ask for a separate API key.
-- Load the PDF, summarize it from the paper and the learned patterns, then ask for feedback on that summary.
-- Answer the question that was asked. A question or summary does not change the saved understanding.
-- Update the saved understanding only when the user asks to save a note.
+- Load the PDF, start Pass 1 with a note the reader can check, then continue through Pass 2 and Pass 3 when the reader chooses.
+- Answer the question that was asked. A question, Pass 1 note, guided check, or proposed nugget does not change the saved understanding.
+- Update the saved understanding only when the user asks to save a note or keep a nugget.
