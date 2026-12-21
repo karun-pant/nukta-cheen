@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 
+export NUKTA_DATA_DIR="${NUKTA_DATA_DIR:-$HOME/.local/share/nukta-cheen}"
+
 if [ -n "${NUKTA_PYTHON:-}" ]; then
   exec "$NUKTA_PYTHON" -m nukta_cheen.mcp_server
 fi
@@ -8,7 +10,7 @@ fi
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 if [ -f "$HERE/python-path" ]; then
-  PY=$(cat "$HERE/python-path")
+  PY=$(tr -d '\n' < "$HERE/python-path")
   exec "$PY" -m nukta_cheen.mcp_server
 fi
 

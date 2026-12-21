@@ -69,8 +69,8 @@ This is the default way to read a paper in Cursor or Claude. The plugin lets tha
 
 Claude Code loads `plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json`.
 
-Cursor loads a copy of `plugin/` from `~/.cursor/plugins/local/nukta-cheen/`. Cursor skips a symlink that points outside that folder. After copying, write the virtualenv Python path into `bin/python-path`, then reload the window.
+Cursor loads a copy of `plugin/` from `~/.cursor/plugins/local/nukta-cheen/`. Cursor skips a symlink that points outside that folder. Run `plugin/bin/install-cursor`, then reload the window. Ask Cursor to read a paper, or run the `read-paper` command. The plugin uses Cursor's own model.
 
-Codex loads the root `plugin/plugin.json` and `plugin/mcp.json`. If the host does not expand the plugin path variable, set the MCP command to the absolute path of `plugin/bin/run-mcp`.
+Codex loads the root `plugin/plugin.json`. Point its MCP command at `plugin/bin/run-mcp`. `plugin/mcp.json` is the Cursor server config and uses `${CURSOR_PLUGIN_ROOT}`.
 
 When a paper is opened, the host should summarize it from the paper and the patterns, save that summary, ask for feedback, and record the feedback so the next summary can change.

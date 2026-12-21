@@ -1,0 +1,11 @@
+---
+description: Use the Nukta Cheen paper tutor when the user wants to read, summarize, or ask about a research paper or PDF.
+alwaysApply: false
+---
+
+When the user wants help understanding a research paper:
+
+- Use the Nukta Cheen tools and the Cursor model. Do not ask for a separate API key.
+- Load the PDF, summarize it from the paper and the learned patterns, then ask for feedback on that summary.
+- Answer the question that was asked. A question or summary does not change the saved understanding.
+- Update the saved understanding only when the user asks to save a note.

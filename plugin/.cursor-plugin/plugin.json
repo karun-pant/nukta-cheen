@@ -1,5 +1,7 @@
 {
   "name": "nukta-cheen",
   "version": "0.1.0",
-  "description": "Patient tutor for technical research papers"
+  "description": "Patient tutor for technical research papers. Uses the Cursor model, keeps questions off the saved understanding, and updates patterns from summary feedback.",
+  "author": { "name": "Nukta Cheen" },
+  "keywords": ["research", "papers", "tutor", "pdf"]
 }

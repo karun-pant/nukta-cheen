@@ -5,7 +5,7 @@ description: Help the user understand a technical research paper as a patient tu
 
 # Paper tutor
 
-Use the Nukta Cheen tools. The host model writes the summary and the answers.
+Use the Nukta Cheen tools. Cursor's model writes the summary and the answers. No separate API key is required.
 
 ## When a paper is opened
 
