@@ -21,6 +21,7 @@ from nukta_cheen.store import (
     update_understanding,
 )
 from nukta_cheen.tutor import (
+    advance_reading,
     answer_question,
     begin_section_check,
     generate_pass1,
@@ -32,9 +33,9 @@ from nukta_cheen.tutor import (
 
 HELP = """
 Commands:
-  load <pdf>              Open a paper and draft a Pass 1 note
-  /pass1                  Show or draft the Pass 1 note
-  /mark <item> <mark>     Mark background as known, look up, or skip
+  load <pdf>              Open a paper and say what it is
+  /pass1                  Show or draft the opening answer
+  /next                   Go to the next reading step
   /pass2                  Move to Pass 2
   /check <section>        Start a guided check after you have read a section
   /pass3 [rebuild]        Move to Pass 3 and review a reconstruction
@@ -51,7 +52,8 @@ Commands:
   /rewind                 Drop the latest tutor turn
   /quit                   Save and exit
 Any other line is a tutor question, or a guided-check answer when a check is waiting.
-Questions, Pass 1 notes, checks, and proposed nuggets do not change the saved understanding.
+Questions, opening answers, checks, and proposed nuggets do not change the saved understanding.
+Say go ahead, or /next, to move to the next reading step. A summary is generated only when you ask for one.
 """.strip()
 
 
@@ -68,8 +70,8 @@ def _show_pass1(session: Session) -> None:
         return
     _print(note)
     _print()
-    _print("Check each C against the paper. Mark background with /mark <item> known|look up|skip.")
-    _print("Then /pass2 to continue, or stop here.")
+    _print("If prerequisites were listed, say whether you know them, or need help with them first.")
+    _print("Say go ahead when you want the next step.")
 
 
 def _show_summary(session: Session) -> None:
@@ -171,12 +173,14 @@ def _handle_command(session: Session | None, line: str) -> tuple[Session | None,
             _print(format_pass_state(session))
         else:
             _show_pass1(session)
+    elif command in {"/next", "/go"}:
+        _print(advance_reading(session))
     elif command == "/mark":
         if len(parts) < 3:
             _print("Usage: /mark <item> known|look up|skip")
         else:
             mark_background(session, parts[1], " ".join(parts[2:]))
-            _print("Background mark saved.")
+            _print("Prerequisite note saved.")
     elif command == "/pass2":
         set_reading_pass(session, "pass2")
         _print("Pass 2. Ask a question, or /check <section> after you have read that section.")
@@ -220,6 +224,8 @@ def _handle_command(session: Session | None, line: str) -> tuple[Session | None,
         _print("Latest tutor turn removed.")
     elif session.pass2_mode == "check" and session.check_question and not line.endswith("?"):
         _print(review_check_answer(session, line))
+    elif line.lower() in {"go ahead", "ahead", "next", "continue"}:
+        _print(advance_reading(session))
     else:
         _print(answer_question(session, line))
     return session, True

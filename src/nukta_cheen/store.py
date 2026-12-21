@@ -14,6 +14,15 @@ from nukta_cheen.paths import data_dir, write_private
 PASS_NAMES = ("pass1", "pass2", "pass3")
 BACKGROUND_MARKS = ("known", "look up", "skip")
 PASS2_MODES = ("ask", "check")
+WALK_STEPS = (
+    "What is this paper?",
+    "What is this paper about?",
+    "What are the validations?",
+    "What is theorized?",
+    "What examples or code does the paper give, and how do they work?",
+    "What are the real-world use cases?",
+    "How can this paper be used?",
+)
 CHECK_LADDER = (
     "What is the problem?",
     "Why is it hard?",
@@ -95,6 +104,7 @@ class Session:
     current_section: str = ""
     check_question: str = ""
     check_index: int = 0
+    walk_index: int = 0
     nuggets: list[dict[str, str]] = None  # type: ignore[assignment]
 
     def __post_init__(self) -> None:
@@ -110,6 +120,11 @@ class Session:
         self.current_section = self.current_section or ""
         self.check_question = self.check_question or ""
         self.check_index = int(self.check_index or 0)
+        self.walk_index = int(self.walk_index or 0)
+        if self.walk_index < 0:
+            self.walk_index = 0
+        if self.walk_index > len(WALK_STEPS):
+            self.walk_index = len(WALK_STEPS)
         cleaned = []
         for item in self.nuggets or []:
             nugget = normalize_nugget(item)
@@ -143,6 +158,7 @@ class Session:
                     "current_section": self.current_section,
                     "check_question": self.check_question,
                     "check_index": self.check_index,
+                    "walk_index": self.walk_index,
                     "nuggets": self.nuggets,
                     "updated_at": _now(),
                 },
@@ -176,6 +192,7 @@ def load_session(paper_id: str) -> Session:
         current_section=str(payload.get("current_section", "")),
         check_question=str(payload.get("check_question", "")),
         check_index=int(payload.get("check_index", 0) or 0),
+        walk_index=int(payload.get("walk_index", 0) or 0),
         nuggets=list(payload.get("nuggets", [])),
     )
 
@@ -383,17 +400,31 @@ def keep_nugget(session: Session, index: int) -> Session:
     return session
 
 
+def current_walk_step(session: Session) -> str:
+    if session.walk_index >= len(WALK_STEPS):
+        return ""
+    return WALK_STEPS[session.walk_index]
+
+
+def advance_walk_step(session: Session) -> Session:
+    if session.walk_index < len(WALK_STEPS):
+        session.walk_index += 1
+    session.save()
+    return session
+
+
 def format_pass_state(session: Session) -> str:
-    note = session.pass1_note.get("text") or "No Pass 1 note yet."
+    note = session.pass1_note.get("text") or "No opening answer yet."
+    step = current_walk_step(session) or "The step-by-step walk is complete."
     background = session.prerequisites or session.pass1_note.get("background") or []
     if background:
         background_text = "\n".join(
-            f"- {item.get('name', '')}: {item.get('mark') or 'unmarked'}"
+            f"- {item.get('name', '')}"
             + (f" ({item.get('pointer')})" if item.get("pointer") else "")
             for item in background
         )
     else:
-        background_text = "No background items marked yet."
+        background_text = "No prerequisites listed yet."
     nugget_lines = []
     for index, item in enumerate(session.nuggets):
         kept = "kept" if item.get("kept") else "proposed"
@@ -403,12 +434,12 @@ def format_pass_state(session: Session) -> str:
     return "\n".join(
         [
             f"Active pass: {session.pass_name}",
+            f"Current reading step: {step}",
             f"Pass 2 mode: {session.pass2_mode}",
             f"Current section: {session.current_section or 'none'}",
             f"Pending check question: {session.check_question or 'none'}",
-            "<pass1_note>\n" + note + "\n</pass1_note>",
-            "<background>\n" + background_text + "\n</background>",
-            "<library>\n" + library_context(session) + "\n</library>",
+            "<opening>\n" + note + "\n</opening>",
+            "<prerequisites>\n" + background_text + "\n</prerequisites>",
             "<nuggets>\n" + nugget_text + "\n</nuggets>",
         ]
     )

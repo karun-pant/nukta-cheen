@@ -20,12 +20,14 @@ class FakeProvider:
                 break
         if question.startswith("Generate a reading summary"):
             return "Reading summary shaped by the current patterns."
-        if question.startswith("Draft a Pass 1 note"):
+        if question.startswith("Answer only this first question"):
             return (
-                "Pass 1 note for the tiny paper.\n"
-                "Background: query and key, unmarked.\n"
-                "Five Cs: category is a scoring rule. Decision left to the reader."
+                "This paper is the tiny paper. The score is the dot product of query and key."
             )
+        if question.startswith("Answer only the current reading step"):
+            return "Reading step: the score compares query and key. Say go ahead for the next step."
+        if question.startswith("The step-by-step walk is complete"):
+            return "The reading walk is complete. Ask a question, or ask for a summary."
         if question.startswith("Ask one check question"):
             return "Check question: What does the score compute?"
         if question.startswith("Check the reader's answer"):

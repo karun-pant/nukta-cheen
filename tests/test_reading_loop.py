@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from nukta_cheen.mcp_server import (
+    advance_reading_step,
     continue_section_check,
     keep_nugget,
     load_paper,
@@ -112,9 +113,10 @@ def test_provider_selection(paper_env):
 
 def test_plugin_tools_keep_understanding(paper_env):
     loaded = load_paper(str(paper_env))
-    assert "Start Pass 1" in loaded
-    save_pass1_note("Pass 1 note for the tiny paper.")
+    assert "What is this paper?" in loaded
+    save_pass1_note("This paper is the tiny paper.")
     mark_background("query and key", "known")
+    advance_reading_step()
     set_reading_pass("pass2")
     start_section_check("dot product")
     continue_section_check()
@@ -132,8 +134,10 @@ def test_open_paper_starts_pass1(paper_env):
     assert session.understanding == ""
     note = generate_pass1(session)
     saved = load_session(session.paper_id)
-    assert note.startswith("Pass 1 note")
+    assert note.startswith("This paper is the tiny paper.")
+    assert "Prerequisites:" not in note
     assert saved.pass1_note["text"] == note
+    assert saved.walk_index == 0
     assert saved.understanding == ""
 
 
@@ -160,11 +164,12 @@ def test_old_session_files_load_with_pass1_defaults(paper_env):
     session = open_paper(paper_env)
     session_path = session.directory / "session.json"
     payload = json.loads(session_path.read_text(encoding="utf-8"))
-    for key in ("pass_name", "pass1_note", "pass2_mode", "current_section", "check_question", "check_index", "nuggets"):
+    for key in ("pass_name", "pass1_note", "pass2_mode", "current_section", "check_question", "check_index", "walk_index", "nuggets"):
         payload.pop(key, None)
     session_path.write_text(json.dumps(payload), encoding="utf-8")
     loaded = load_session(session.paper_id)
     assert loaded.pass_name == "pass1"
     assert loaded.pass2_mode == "ask"
+    assert loaded.walk_index == 0
     assert loaded.nuggets == []
     assert loaded.understanding == ""

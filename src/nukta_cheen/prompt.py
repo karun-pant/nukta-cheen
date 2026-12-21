@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from nukta_cheen.patterns import summarize_patterns
-from nukta_cheen.store import Session, format_pass_state, paper_excerpt
+from nukta_cheen.store import Session, current_walk_step, format_pass_state, paper_excerpt
 
 
 def tutor_instructions() -> str:
@@ -50,21 +50,47 @@ def summary_messages(session: Session) -> list[dict[str, str]]:
     ]
 
 
-def pass1_messages(session: Session) -> list[dict[str, str]]:
-    request = (
-        "Draft a Pass 1 note for this paper. "
-        "List the background the paper assumes, each with a short pointer. "
-        "Place the paper relative to the local library. "
-        "Draft the five Cs: category, context, correctness, contributions, and clarity. "
-        "Leave the stop or continue decision to the reader. "
-        "If the reader continues, add a short Pass 2 reading plan. "
-        "Quote the paper where a claim needs checking. "
-        "Do not treat this note as a change to the saved understanding."
-    )
+def walk_messages(session: Session) -> list[dict[str, str]]:
+    step = current_walk_step(session)
+    if not step:
+        request = (
+            "The step-by-step walk is complete. "
+            "Wait for the reader's question. "
+            "Give a summary only if the reader asks for one. "
+            "Do not treat this reply as a change to the saved understanding."
+        )
+    elif session.walk_index == 0:
+        request = (
+            "Answer only this first question: What is this paper? "
+            "Say what the paper is: title, authors, venue, and the kind of paper. "
+            "Keep it short. Quote the paper where it helps. "
+            "A prerequisite is prior knowledge needed before starting to read or understand the paper. "
+            "It is not the topic the paper talks about, and it is not a term the paper itself defines. "
+            "List prerequisites only if they are needed, or if the paper explicitly says so. "
+            "If you list them, give each one a concise explainer and ask whether the reader knows them, or needs help with them first. "
+            "If none are needed, do not invent a list. "
+            "Do not explain the rest of the paper yet. "
+            "Do not rank other papers. Do not give a summary unless asked. "
+            "Do not treat this answer as a change to the saved understanding."
+        )
+    else:
+        request = (
+            f"Answer only the current reading step: {step} "
+            "Stay with this step. Quote the paper and name the location. "
+            "If a concept is needed, ask whether the reader knows it and wait. "
+            "Look up the web or another paper only if the reader asked or said they do not understand. "
+            "If this step does not apply, say so briefly. "
+            "End by waiting for the reader to say go ahead. "
+            "Do not treat this answer as a change to the saved understanding."
+        )
     return [
         {"role": "system", "content": reading_context(session)},
         {"role": "user", "content": request},
     ]
+
+
+def pass1_messages(session: Session) -> list[dict[str, str]]:
+    return walk_messages(session)
 
 
 def check_question_messages(session: Session) -> list[dict[str, str]]:

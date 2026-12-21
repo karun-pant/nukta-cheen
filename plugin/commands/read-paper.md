@@ -1,6 +1,6 @@
 ---
 name: read-paper
-description: Open a research paper PDF with the Nukta Cheen tutor and start Pass 1 of the three-pass reading process.
+description: Open a research paper PDF with the Nukta Cheen tutor and start with what the paper is.
 ---
 
 # Read a paper
@@ -9,10 +9,10 @@ The user wants to read a research paper.
 
 1. Find the PDF path in the request. If it is missing, ask for it.
 2. Call `load_paper` with that path.
-3. Draft a Pass 1 note from the returned paper, saved understanding, library context, and patterns. Include background, the five Cs, a stop or continue decision for the reader, and a Pass 2 reading plan.
-4. Call `save_pass1_note`.
-5. Ask the reader to check each C and to mark each background item as known, look up, or skip.
-6. When the reader marks an item, call `mark_background`.
-7. When the reader chooses to continue, call `set_reading_pass` with `pass2`.
+3. Answer only the first question: what this paper is.
+4. List prerequisites only if they are needed before reading, or if the paper explicitly says so. A prerequisite is not the paper's topic, and not a term the paper itself defines. If you list them, give each one a concise explainer and ask whether the reader knows them, or needs help with them first. If none are needed, do not invent a list.
+5. Call `save_pass1_note` with that opening answer.
+6. Call `record_tutor_turn` with the opening request and the answer.
+7. Wait. When the reader says go ahead, call `advance_reading_step` and answer only that next step.
 
-A question or a Pass 1 note does not change the saved understanding. Update understanding only when the user asks to save a note or keep a nugget.
+Give a summary only when the reader explicitly asks for one. A question or an opening answer does not change the saved understanding. Update understanding only when the user asks to save a note or keep a nugget.

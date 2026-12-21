@@ -5,11 +5,13 @@ from __future__ import annotations
 from mcp.server import MCPServer
 
 from nukta_cheen.patterns import apply_feedback, observe_question, preferred_style, remember_summary_style, summarize_patterns
-from nukta_cheen.prompt import pass1_messages, reading_context, summary_messages
+from nukta_cheen.prompt import reading_context, walk_messages
 from nukta_cheen.store import (
     active_session,
     advance_section_check as advance_check,
+    advance_walk_step,
     append_tutor_turn,
+    current_walk_step,
     format_pass_state,
     keep_nugget as keep_saved_nugget,
     mark_background as mark_saved_background,
@@ -36,24 +38,27 @@ def load_paper(path: str) -> str:
     """Convert a PDF and open or resume its reading session. Does not change saved understanding."""
     session = open_paper(path)
     if session.pass1_note.get("text"):
+        step = current_walk_step(session) or "the step-by-step walk is complete"
         opening = (
-            f"Resume at {session.pass_name}. "
-            "Use the saved Pass 1 note and the current pass. "
-            "A Pass 1 note is not saved understanding."
+            f"Resume at {session.pass_name}. Current reading step: {step}. "
+            "Use the saved opening answer. An opening answer is not saved understanding."
         )
     else:
         opening = (
-            "Start Pass 1. Draft a Pass 1 note from the paper: background the paper assumes, "
-            "context among papers already in the local library, the five Cs, a stop or continue "
-            "decision for the reader to confirm, and a Pass 2 reading plan. "
-            "Save it with save_pass1_note. Ask the reader to check each C and to mark each "
-            "background item as known, look up, or skip. A Pass 1 note is not saved understanding."
+            "Start the reading. Answer only: What is this paper? "
+            "A prerequisite is prior knowledge needed before reading, not the paper's topic. "
+            "List prerequisites only if they are needed, or if the paper explicitly says so. "
+            "If you list them, give each one a concise explainer and ask whether the reader knows them, "
+            "or needs help with them first. If none are needed, do not invent a list. "
+            "Save that opening with save_pass1_note. "
+            "Wait for the reader. Do not move on until they say go ahead. "
+            "An opening answer is not saved understanding."
         )
     return (
         f"Loaded {session.paper_id}.\n"
         + opening
         + "\n\n"
-        + pass1_messages(session)[1]["content"]
+        + walk_messages(session)[1]["content"]
         + "\n\n"
         + reading_context(session)
     )
@@ -94,7 +99,28 @@ def save_pass1_note(note: str) -> str:
     understanding_before = session.understanding
     save_saved_pass1_note(session, note)
     _session_guard(session, understanding_before, "Saving a Pass 1 note")
-    return "Pass 1 note saved. Ask the reader to check each C and to mark each background item."
+    return "Opening answer saved. Wait for the reader before the next step."
+
+
+@mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False})
+def advance_reading_step() -> str:
+    """Move to the next reading step after the reader says go ahead. Understanding stays unchanged."""
+    session = active_session()
+    understanding_before = session.understanding
+    advance_walk_step(session)
+    _session_guard(session, understanding_before, "Advancing the reading step")
+    step = current_walk_step(session)
+    if not step:
+        return (
+            "The step-by-step walk is complete. The reader may ask a question, "
+            "start Pass 2, or ask for a summary.\n\n"
+            + format_pass_state(session)
+        )
+    return (
+        f"Answer only the current reading step: {step} "
+        "Stay with this step, then wait for the reader.\n\n"
+        + reading_context(session)
+    )
 
 
 @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False})

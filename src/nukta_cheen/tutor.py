@@ -7,7 +7,7 @@ from nukta_cheen.patterns import apply_feedback, observe_question, preferred_sty
 from nukta_cheen.prompt import (
     check_question_messages,
     check_review_messages,
-    pass1_messages,
+    walk_messages,
     pass3_messages,
     summary_messages,
     tutor_messages,
@@ -19,6 +19,8 @@ from nukta_cheen.store import (
     advance_section_check,
     append_tutor_turn,
     propose_nugget,
+    advance_walk_step,
+    current_walk_step,
     save_pass1_note,
     save_summary,
     start_section_check,
@@ -61,11 +63,25 @@ def generate_summary(session: Session) -> str:
 
 
 def generate_pass1(session: Session) -> str:
+    return generate_walk_step(session)
+
+
+def generate_walk_step(session: Session) -> str:
     understanding_before = session.understanding
-    note = _complete(pass1_messages(session))
-    save_pass1_note(session, note)
-    _unchanged(session, understanding_before, "Pass 1 notes")
+    note = _complete(walk_messages(session))
+    if session.walk_index == 0:
+        save_pass1_note(session, note)
+    else:
+        append_tutor_turn(session, current_walk_step(session) or "Continue the reading.", note)
+    _unchanged(session, understanding_before, "Reading steps")
     return note
+
+
+def advance_reading(session: Session) -> str:
+    understanding_before = session.understanding
+    advance_walk_step(session)
+    _unchanged(session, understanding_before, "Advancing the reading step")
+    return generate_walk_step(session)
 
 
 def begin_section_check(session: Session, section: str) -> str:

@@ -1,6 +1,6 @@
 # Nukta Cheen plugins
 
-The same `plugin/` directory is a Cursor plugin and a Claude Code plugin. The host model writes the Pass 1 note, the answers, and the checks. No separate API key is required. The reading loop follows Keshav and Ganjali, [How to Read a Paper Using AI](https://svr-sk818-web.cl.cam.ac.uk/keshav/images/Reading_Paper_Using_AI.pdf).
+The same `plugin/` directory is a Cursor plugin and a Claude Code plugin. The host model writes the answers and the checks. No separate API key is required. The reading loop keeps three passes and explains one step at a time. The first output says what the paper is. Prerequisites are listed only when needed before reading, or when the paper explicitly says so.
 
 Sessions and patterns are stored in `~/.local/share/nukta-cheen`.
 
