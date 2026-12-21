@@ -51,7 +51,9 @@ def load_paper(path: str) -> str:
             "If you list them, give each one a concise explainer and ask whether the reader knows them, "
             "or needs help with them first. If none are needed, do not invent a list. "
             "Save that opening with save_pass1_note. "
-            "Wait for the reader. Do not move on until they say go ahead. "
+            "End with: Got it? Have questions? Or do we move ahead? "
+            "Leave the next step unnamed, and leave the reading process unexplained. "
+            "Wait until the reader asks to move ahead. "
             "An opening answer is not saved understanding."
         )
     return (
@@ -99,12 +101,15 @@ def save_pass1_note(note: str) -> str:
     understanding_before = session.understanding
     save_saved_pass1_note(session, note)
     _session_guard(session, understanding_before, "Saving a Pass 1 note")
-    return "Opening answer saved. Wait for the reader before the next step."
+    return (
+        "Opening answer saved. End with: Got it? Have questions? Or do we move ahead? "
+        "Leave the next step unnamed, and leave the reading process unexplained."
+    )
 
 
 @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False})
 def advance_reading_step() -> str:
-    """Move to the next reading step after the reader says go ahead. Understanding stays unchanged."""
+    """Move to the next reading step after the reader asks to move ahead. Understanding stays unchanged."""
     session = active_session()
     understanding_before = session.understanding
     advance_walk_step(session)
@@ -118,7 +123,8 @@ def advance_reading_step() -> str:
         )
     return (
         f"Answer only the current reading step: {step} "
-        "Stay with this step, then wait for the reader.\n\n"
+        "Stay with this step. End with: Got it? Have questions? Or do we move ahead? "
+        "Leave the next step unnamed, and leave the reading process unexplained.\n\n"
         + reading_context(session)
     )
 

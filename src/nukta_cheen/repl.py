@@ -53,7 +53,7 @@ Commands:
   /quit                   Save and exit
 Any other line is a tutor question, or a guided-check answer when a check is waiting.
 Questions, opening answers, checks, and proposed nuggets do not change the saved understanding.
-Say go ahead, or /next, to move to the next reading step. A summary is generated only when you ask for one.
+Ask to move ahead, or use /next, for the next reading step. A summary is generated only when you ask for one.
 """.strip()
 
 
@@ -71,7 +71,7 @@ def _show_pass1(session: Session) -> None:
     _print(note)
     _print()
     _print("If prerequisites were listed, say whether you know them, or need help with them first.")
-    _print("Say go ahead when you want the next step.")
+    _print("Got it? Have questions? Or do we move ahead?")
 
 
 def _show_summary(session: Session) -> None:
@@ -224,7 +224,7 @@ def _handle_command(session: Session | None, line: str) -> tuple[Session | None,
         _print("Latest tutor turn removed.")
     elif session.pass2_mode == "check" and session.check_question and not line.endswith("?"):
         _print(review_check_answer(session, line))
-    elif line.lower() in {"go ahead", "ahead", "next", "continue"}:
+    elif line.lower() in {"go ahead", "ahead", "next", "continue", "go", "move ahead"}:
         _print(advance_reading(session))
     else:
         _print(answer_question(session, line))

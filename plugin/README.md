@@ -21,7 +21,7 @@ Ask Cursor to read a paper PDF, or run the `read-paper` command. Give it a PDF p
 
 ![Read Paper command with an arXiv PDF link](docs/read-paper-command.png)
 
-The first reply says what the paper is, then waits. Say go ahead for the next step.
+The first reply says what the paper is, then asks: Got it? Have questions? Or do we move ahead?
 
 ![Opening reply that says what the paper is](docs/read-paper-opening.png)
 

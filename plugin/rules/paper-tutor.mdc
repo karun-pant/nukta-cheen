@@ -7,7 +7,7 @@ When the user wants help understanding a research paper:
 
 - Use the Nukta Cheen tools and the Cursor model. Do not ask for a separate API key.
 - Load the PDF. First say what the paper is. A prerequisite is prior knowledge needed before reading, not the paper's topic. List prerequisites only if they are needed, or if the paper explicitly says so. If you list them, give a concise explainer for each and ask whether the reader knows them, or needs help with them first.
-- Explain one step at a time and wait for the reader to say go ahead.
+- Explain one step at a time. End with: Got it? Have questions? Or do we move ahead? Leave the next step unnamed, and leave the reading process unexplained. Wait until the reader asks to move ahead.
 - Answer the question that was asked. A question, an opening answer, a guided check, or a proposed nugget does not change the saved understanding.
 - Give a summary only when the reader explicitly asks for one.
 - Look up the web or another paper only when the reader asks, or says they do not understand a concept.

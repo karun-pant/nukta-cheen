@@ -71,6 +71,8 @@ def walk_messages(session: Session) -> list[dict[str, str]]:
             "If none are needed, do not invent a list. "
             "Do not explain the rest of the paper yet. "
             "Do not rank other papers. Do not give a summary unless asked. "
+            "End with: Got it? Have questions? Or do we move ahead? "
+            "Leave the next step unnamed, and leave the reading process unexplained. "
             "Do not treat this answer as a change to the saved understanding."
         )
     else:
@@ -80,7 +82,8 @@ def walk_messages(session: Session) -> list[dict[str, str]]:
             "If a concept is needed, ask whether the reader knows it and wait. "
             "Look up the web or another paper only if the reader asked or said they do not understand. "
             "If this step does not apply, say so briefly. "
-            "End by waiting for the reader to say go ahead. "
+            "End with: Got it? Have questions? Or do we move ahead? "
+            "Leave the next step unnamed, and leave the reading process unexplained. "
             "Do not treat this answer as a change to the saved understanding."
         )
     return [

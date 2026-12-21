@@ -6,7 +6,7 @@ A patient tutor for technical research papers. It converts a PDF to markdown, an
 
 This project was helped by S. Keshav and Yashar Ganjali, [How to Read a Paper Using AI](https://svr-sk818-web.cl.cam.ac.uk/keshav/images/Reading_Paper_Using_AI.pdf), 3 December 2026.
 
-The paper keeps a three-pass reading method. Nukta Cheen follows that split and explains one step at a time. The first output says what the paper is. Prerequisites are listed only when the reader needs prior knowledge before starting, or when the paper explicitly says so. Later steps wait for the reader to say go ahead. Pass 2 keeps reader questions and adds a guided check after the reader has read a section. Pass 3 helps the reader rebuild the paper. Proposed notes stay separate from the saved understanding until the reader asks to keep them.
+The paper keeps a three-pass reading method. Nukta Cheen follows that split and explains one step at a time. The first output says what the paper is. Prerequisites are listed only when the reader needs prior knowledge before starting, or when the paper explicitly says so. Later steps wait until the reader asks to move ahead. Pass 2 keeps reader questions and adds a guided check after the reader has read a section. Pass 3 helps the reader rebuild the paper. Proposed notes stay separate from the saved understanding until the reader asks to keep them.
 
 ## Setup
 
@@ -54,7 +54,7 @@ nukta-cheen
 load papers/example.pdf
 ```
 
-Each time a paper is opened, Nukta Cheen says what the paper is. It lists prerequisites only when they are needed before reading, or when the paper explicitly says so, and then asks whether the reader knows them or needs help first. The reader says go ahead, or `/next`, to move to the next step: what the paper is about, the validations, what is theorized, examples or code, real-world use cases, and how the paper can be used. Pass 2 keeps ordinary questions and adds `/check` after the reader has read a section. Pass 3 reviews a reconstruction and may propose nuggets. A summary is generated only when the reader asks for one.
+Each time a paper is opened, Nukta Cheen says what the paper is. It lists prerequisites only when they are needed before reading, or when the paper explicitly says so, and then asks whether the reader knows them or needs help first. The reader asks to move ahead, or uses `/next`, for the next step: what the paper is about, the validations, what is theorized, examples or code, real-world use cases, and how the paper can be used. Pass 2 keeps ordinary questions and adds `/check` after the reader has read a section. Pass 3 reviews a reconstruction and may propose nuggets. A summary is generated only when the reader asks for one.
 
 - A tutor question is answered from the paper, the saved understanding, the active pass, and the patterns.
 - Questions, opening answers, guided checks, and proposed nuggets stay off the saved understanding.
@@ -82,7 +82,7 @@ In Cursor, run the `read-paper` command and give it a PDF path or an arXiv PDF l
 
 ![Read Paper command with an arXiv PDF link](plugin/docs/read-paper-command.png)
 
-The first reply says what the paper is, then waits. Say go ahead for the next step.
+The first reply says what the paper is, then asks: Got it? Have questions? Or do we move ahead?
 
 ![Opening reply that says what the paper is](plugin/docs/read-paper-opening.png)
 
@@ -93,4 +93,4 @@ Cursor loads a copy of `plugin/` from `~/.cursor/plugins/local/nukta-cheen/`. Cu
 
 Codex loads the root `plugin/plugin.json`. Point its MCP command at `plugin/bin/run-mcp`. `plugin/mcp.json` is the Cursor server config and uses `${CURSOR_PLUGIN_ROOT}`.
 
-When a paper is opened, the host should say what the paper is. Prerequisites are listed only when needed before reading, or when the paper explicitly says so. The host waits for go ahead before the next step. Later passes keep reader questions, add a guided section check, and save understanding only when the reader asks to keep a note.
+When a paper is opened, the host should say what the paper is. Prerequisites are listed only when needed before reading, or when the paper explicitly says so. The host waits until the reader asks to move ahead. Later passes keep reader questions, add a guided section check, and save understanding only when the reader asks to keep a note.

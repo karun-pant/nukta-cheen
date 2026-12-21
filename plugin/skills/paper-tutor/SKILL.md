@@ -14,16 +14,20 @@ Use the Nukta Cheen tools. The host model writes the answers and the checks. No 
 3. A prerequisite is prior knowledge needed before starting to read or understand the paper. It is not the topic the paper talks about, and it is not a term the paper itself defines. List prerequisites only if they are needed, or if the paper explicitly says so. If you list them, give each one a concise explainer and ask whether the reader knows them, or needs help with them first. If none are needed, do not invent a list.
 4. Call `save_pass1_note` with that opening answer.
 5. Call `record_tutor_turn` with the opening request and the answer.
-6. Wait. Do not move to the next step until the reader says go ahead.
+6. End with: Got it? Have questions? Or do we move ahead? Leave the next step unnamed, and leave the reading process unexplained.
+7. Wait. Do not move to the next step until the reader asks to move ahead.
 
 Opening the same paper again resumes the saved pass and the current reading step.
 
-## When the reader says go ahead
+## When the reader asks to move ahead
+
+Treat "move ahead", "go", and "go ahead" as that request.
 
 1. Call `advance_reading_step`.
 2. Answer only the current reading step.
-3. Call `record_tutor_turn` with that step and the answer.
-4. Wait again.
+3. End with: Got it? Have questions? Or do we move ahead? Leave the next step unnamed, and leave the reading process unexplained.
+4. Call `record_tutor_turn` with that step and the answer.
+5. Wait again.
 
 The steps after the opening are: what the paper is about, the validations, what is theorized, examples or code and how they work, real-world use cases, and how the paper can be used. If a step does not apply, say so briefly and wait.
 
@@ -45,7 +49,7 @@ Do not rank papers from the local library on each read. Stay with this paper unl
 
 ## Pass 2
 
-When the reader wants to go through the paper itself, call `set_reading_pass` with `pass2`. Walk one section at a time and wait for go ahead.
+When the reader wants to go through the paper itself, call `set_reading_pass` with `pass2`. Walk one section at a time, then end with: Got it? Have questions? Or do we move ahead?
 
 When the reader says they have read a section:
 

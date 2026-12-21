@@ -114,6 +114,8 @@ def test_provider_selection(paper_env):
 def test_plugin_tools_keep_understanding(paper_env):
     loaded = load_paper(str(paper_env))
     assert "What is this paper?" in loaded
+    assert "Got it? Have questions? Or do we move ahead?" in loaded
+    assert "Say go ahead" not in loaded
     save_pass1_note("This paper is the tiny paper.")
     mark_background("query and key", "known")
     advance_reading_step()
