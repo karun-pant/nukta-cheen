@@ -1,0 +1,14 @@
+{
+  "name": "nukta-cheen",
+  "owner": { "name": "Nukta Cheen" },
+  "metadata": {
+    "description": "Nukta Cheen paper tutor"
+  },
+  "plugins": [
+    {
+      "name": "nukta-cheen",
+      "source": "./plugin",
+      "description": "Patient tutor for technical research papers"
+    }
+  ]
+}

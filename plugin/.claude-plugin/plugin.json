@@ -1,5 +1,10 @@
 {
   "name": "nukta-cheen",
+  "displayName": "Nukta Cheen",
   "version": "0.1.0",
-  "description": "Patient tutor for technical research papers"
+  "description": "Patient tutor for technical research papers. Uses the Claude model, keeps questions off the saved understanding, and updates patterns from summary feedback.",
+  "author": { "name": "Nukta Cheen" },
+  "homepage": "https://github.com/karun-pant/nukta-cheen",
+  "repository": "https://github.com/karun-pant/nukta-cheen",
+  "keywords": ["research", "papers", "tutor", "pdf"]
 }

@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+DEST="$HOME/.claude/skills/nukta-cheen"
+PYTHON="$ROOT/.venv/bin/python"
+
+if [ ! -x "$PYTHON" ]; then
+  echo "Install the package first: python3 -m venv .venv && .venv/bin/pip install -e ." >&2
+  exit 1
+fi
+
+mkdir -p "$HOME/.claude/skills"
+rm -rf "$DEST"
+cp -R "$ROOT/plugin" "$DEST"
+printf '%s\n' "$PYTHON" > "$DEST/bin/python-path"
+chmod +x "$DEST/bin/run-mcp" "$DEST/bin/install-cursor" "$DEST/bin/install-claude"
+echo "Installed $DEST"
+echo "Claude Code loads it next session as nukta-cheen@skills-dir. Run /reload-plugins to load it now."
