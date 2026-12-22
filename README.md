@@ -1,9 +1,3 @@
-# Nukta Cheen
-
-A patient tutor for technical research papers. It converts a PDF to markdown, answers questions, and keeps the saved understanding separate from those answers.
-
-## Name
-
 Nukta Cheen comes from Hindi/Urdu नुक्ता-चीं / نکتہ چیں. It means a close critic: someone who reads carefully and picks out the fine points. Say it NOOK-tah CHEEN (`cheen` rhymes with `seen`).
 
 ## Citation
