@@ -2,7 +2,8 @@
   "mcpServers": {
     "nukta-cheen": {
       "type": "stdio",
-      "command": "${CURSOR_PLUGIN_ROOT}/bin/run-mcp",
+      "command": "python3",
+      "args": ["${CURSOR_PLUGIN_ROOT}/run_mcp.py"],
       "cwd": "${CURSOR_PLUGIN_ROOT}"
     }
   }

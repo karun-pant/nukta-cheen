@@ -9,7 +9,7 @@ from nukta_cheen.store import Session, current_walk_step, format_pass_state, pap
 
 
 def tutor_instructions() -> str:
-    repo_prompt = Path(__file__).resolve().parents[2] / "prompts" / "tutor.md"
+    repo_prompt = Path(__file__).resolve().parents[3] / "prompts" / "tutor.md"
     if repo_prompt.is_file():
         return repo_prompt.read_text(encoding="utf-8").strip()
     return Path(__file__).with_name("tutor_prompt.md").read_text(encoding="utf-8").strip()

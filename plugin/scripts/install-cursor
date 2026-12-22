@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+PLUGIN=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+DEST="$HOME/.cursor/plugins/local/nukta-cheen"
+PYTHON="$ROOT/.venv/bin/python"
+DATA="${NUKTA_DATA_DIR:-$HOME/.local/share/nukta-cheen}"
+
+mkdir -p "$HOME/.cursor/plugins/local" "$DATA"
+rm -rf "$DEST"
+cp -R "$PLUGIN" "$DEST"
+if [ -x "$PYTHON" ]; then
+  printf '%s\n' "$PYTHON" > "$DATA/python-path"
+fi
+python3 "$DEST/run_mcp.py" --prepare
+echo "Installed $DEST"
+echo "Reload the window, then confirm nukta-cheen in Customize."

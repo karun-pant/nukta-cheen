@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+PLUGIN=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+DEST="$HOME/.claude/skills/nukta-cheen"
+PYTHON="$ROOT/.venv/bin/python"
+DATA="${NUKTA_DATA_DIR:-$HOME/.local/share/nukta-cheen}"
+
+mkdir -p "$HOME/.claude/skills" "$DATA"
+rm -rf "$DEST"
+cp -R "$PLUGIN" "$DEST"
+if [ -x "$PYTHON" ]; then
+  printf '%s\n' "$PYTHON" > "$DATA/python-path"
+fi
+python3 "$DEST/run_mcp.py" --prepare
+echo "Installed $DEST"
+echo "Claude Code loads it next session as nukta-cheen@skills-dir. Run /reload-plugins to load it now."

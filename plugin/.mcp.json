@@ -1,7 +1,8 @@
 {
   "mcpServers": {
     "nukta-cheen": {
-      "command": "${CLAUDE_PLUGIN_ROOT}/bin/run-mcp",
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/run_mcp.py"],
       "cwd": "${CLAUDE_PLUGIN_ROOT}"
     }
   }

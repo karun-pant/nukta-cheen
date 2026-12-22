@@ -1,8 +1,9 @@
 [project]
 name = "nukta-cheen"
-version = "0.1.1"
+version = "0.1.2"
 description = "A patient tutor for technical research papers"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
   "xberg>=1.5.5",
@@ -26,7 +27,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["plugin/src"]
 
 [tool.setuptools.package-data]
 nukta_cheen = ["tutor_prompt.md"]

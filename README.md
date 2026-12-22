@@ -20,9 +20,11 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
+The license is MIT. See `LICENSE`, `PRIVACY.md`, and `TERMS.md`.
+
 The default is an agentic chat system: ChatGPT, Claude, or the model already running in Cursor or Claude. Ollama is optional.
 
-In Cursor or Claude, use the plugin. The host model answers, so no separate key is required.
+In Cursor or Claude, use the plugin. The host model answers, so no separate key is required. A marketplace install prepares its own local Python environment on first start. The plugin needs Python 3.11 or newer.
 
 For the REPL, sign in with ChatGPT:
 
@@ -78,23 +80,31 @@ Sessions and patterns are stored in `./data` unless `NUKTA_DATA_DIR` is set. Cre
 
 ## Agent plugin
 
-This is the default way to read a paper in Cursor or Claude. The plugin lets that host answer with its own model. Install this package first, then point the host at `plugin/`.
+This is the default way to read a paper in Cursor or Claude. The plugin lets that host answer with its own model. The plugin folder includes the paper tools.
 
 ### Usage
 
-In Cursor, run the `read-paper` command and give it a PDF path or an arXiv PDF link.
+In Cursor, run the `read-paper` command and give it a PDF path.
 
-![Read Paper command with an arXiv PDF link](plugin/docs/read-paper-command.png)
+![Read Paper command with a PDF path](plugin/docs/read-paper-command.png)
 
 The first reply says what the paper is, then asks: Got it? Have questions? Or do we move ahead?
 
 ![Opening reply that says what the paper is](plugin/docs/read-paper-opening.png)
 
 
-Claude Code loads `plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json`. Run `plugin/bin/install-claude`, then `/reload-plugins` or start a new session. Ask Claude to read a paper, or run `/nukta-cheen:read-paper`. The plugin uses Claude's own model.
+Claude Code loads `plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json`. From this repository, run `plugin/scripts/install-claude`, then `/reload-plugins` or start a new session. You can also install it from the repository marketplace:
 
-Cursor loads a copy of `plugin/` from `~/.cursor/plugins/local/nukta-cheen/`. Cursor skips a symlink that points outside that folder. Run `plugin/bin/install-cursor`, then reload the window. Ask Cursor to read a paper, or run the `read-paper` command. The plugin uses Cursor's own model.
+```text
+/plugin install nukta-cheen --marketplace karun-pant/nukta-cheen
+```
 
-Codex loads the root `plugin/plugin.json`. Point its MCP command at `plugin/bin/run-mcp`. `plugin/mcp.json` is the Cursor server config and uses `${CURSOR_PLUGIN_ROOT}`.
+Ask Claude to read a paper, or run `/nukta-cheen:read-paper`. The plugin uses Claude's own model.
+
+Cursor loads a copy of `plugin/` from `~/.cursor/plugins/local/nukta-cheen/`. Cursor skips a symlink that points outside that folder. Run `plugin/scripts/install-cursor`, then reload the window. Ask Cursor to read a paper, or run the `read-paper` command. The plugin uses Cursor's own model.
+
+Codex loads the root `plugin/plugin.json`. Point its MCP command at `python3` with the argument `plugin/run_mcp.py`. `plugin/mcp.json` is the Cursor server config and uses `${CURSOR_PLUGIN_ROOT}`.
+
+The repository catalogs are `.claude-plugin/marketplace.json` and `.cursor-plugin/marketplace.json`. Both point at `plugin/`.
 
 When a paper is opened, the host should say what the paper is. Prerequisites are listed only when needed before reading, or when the paper explicitly says so. The host waits until the reader asks to move ahead. Later passes keep reader questions, add a guided section check, and save understanding only when the reader asks to keep a note.
